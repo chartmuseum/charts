@@ -43,6 +43,7 @@ Please also see https://github.com/helm/chartmuseum
       - [Extra Paths](#extra-paths)
       - [Annotations](#annotations)
       - [Example Ingress configuration](#example-ingress-configuration)
+    - [Gateway API (HTTPRoute)](#gateway-api-httproute)
   - [Uninstall](#uninstall)
   - [Upgrading](#upgrading)
     - [To 3.0.0](#to-300)
@@ -223,6 +224,14 @@ their default values. See values.yaml for all available options.
 | `ingress.extraPaths[0].path`            | Path within the url structure.                                              | `<nil>`                              |
 | `ingress.extraPaths[0].service`         | The name of the service to route traffic to.                                | `<nil>`                              |
 | `ingress.extraPaths[0].port`            | The port of the service to route traffic to.                                | `<nil>`                              |
+| `gatewayAPI.enabled`                    | Enable Gateway API HTTPRoute resource                                       | `false`                              |
+| `gatewayAPI.apiVersion`                 | Override HTTPRoute apiVersion (v1 or v1beta1)                               | `""`                                |
+| `gatewayAPI.annotations`                | HTTPRoute annotations                                                       | `{}`                                 |
+| `gatewayAPI.labels`                     | HTTPRoute labels                                                            | `{}`                                 |
+| `gatewayAPI.parentRefs`                 | Parent Gateway references (required when enabled)                           | `[]`                                 |
+| `gatewayAPI.hostnames`                  | HTTPRoute hostnames                                                         | `[]`                                 |
+| `gatewayAPI.pathPrefix`                 | Default PathPrefix match (defaults to CONTEXT_PATH or "/")                  | `""`                                |
+| `gatewayAPI.rules`                      | Full rules override (renders verbatim when set)                             | `[]`                                 |
 
 Specify each parameter using the `--set key=value[,key=value]` argument to
 `helm install`.
@@ -782,6 +791,24 @@ helm install --name my-chartmuseum chartmuseum/chartmuseum \
   --set ingress.hosts[0].path=/ \
   --set ingress.hosts[0].tls=true \
   --set ingress.hosts[0].tlsSecret=chartmuseum.tls-secret
+
+### Gateway API (HTTPRoute)
+
+This chart can also expose ChartMuseum using the Kubernetes Gateway API by creating an `HTTPRoute`.
+
+At minimum you must provide `gatewayAPI.parentRefs` (the Gateway to attach to). The chart will create a default `PathPrefix` rule that routes to the chart Service on `service.externalPort`.
+
+```yaml
+gatewayAPI:
+  enabled: true
+  parentRefs:
+    - name: my-gateway
+      namespace: gateway-system
+  hostnames:
+    - chartmuseum.example.com
+  # Optional. Defaults to env.open.CONTEXT_PATH or "/".
+  pathPrefix: /
+```
 ```
 
 ## Uninstall
