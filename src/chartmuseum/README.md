@@ -112,6 +112,7 @@ their default values. See values.yaml for all available options.
 | `securityContext.runAsNonRoot`          | Running Pods as non-root                                                    | `undefined`                          |
 | `securityContext.supplementalGroups`    | Control which group IDs containers add                                      | `undefined`                          |
 | `containerSecurityContext`              | Additional Container securityContext (e.g. allowPrivilegeEscalation)        | `{}`                                 |
+| `lifecycle`                             | Lifecycle hooks for the ChartMuseum container                               | `{}`                                 |
 | `priorityClassName      `               | priorityClassName                                                           | `""`                                 |
 | `nodeSelector`                          | Map of node labels for pod assignment                                       | `{}`                                 |
 | `tolerations`                           | List of node taints to tolerate                                             | `[]`                                 |
