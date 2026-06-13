@@ -242,6 +242,22 @@ securityContext:
 
 containerSecurityContext: {}
 
+## Lifecycle hooks for the ChartMuseum container
+## ref: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/
+lifecycle: {}
+#  postStart:
+#    exec:
+#      command:
+#        - /bin/sh
+#        - -c
+#        - echo "ChartMuseum started"
+#  preStop:
+#    exec:
+#      command:
+#        - /bin/sh
+#        - -c
+#        - sleep 10
+
 priorityClassName: ""
 
 nodeSelector: {}
