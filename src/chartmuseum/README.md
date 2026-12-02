@@ -97,6 +97,7 @@ their default values. See values.yaml for all available options.
 | `persistence.pv.nfs.server`             | NFS server for PV                                                           | `<nil>`                              |
 | `persistence.pv.nfs.path`               | Storage Path                                                                | `<nil>`                              |
 | `persistence.pv.pvname`                 | Custom name for private volume                                              | `<nil>`                              |
+| `volumePermissions.enabled`             | Toggle for using VolumePermissions initContainer                            | `true`                               |
 | `volumePermissions.image.registry`      | Init container volume-permissions image registry                            | `docker.io`                          |
 | `volumePermissions.image.repository`    | Init container volume-permissions image name                                | `bitnami/minideb`                    |
 | `volumePermissions.image.tag`           | Init container volume-permissions image tag                                 | `buster`                             |

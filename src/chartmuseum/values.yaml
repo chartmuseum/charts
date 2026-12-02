@@ -285,6 +285,7 @@ persistence:
 ## volumePermissions: Change the owner of the persistent volume mountpoint to RunAsUser:fsGroup
 ##
 volumePermissions:
+  enabled: true
   image:
     registry: docker.io
     repository: bitnami/minideb
