@@ -1,0 +1,65 @@
+{{- if .Values.gatewayAPI.enabled -}}
+{{- $hasV1 := .Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1/HTTPRoute" -}}
+{{- $hasV1beta1 := .Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1beta1/HTTPRoute" -}}
+
+{{- if not .Values.gatewayAPI.parentRefs -}}
+{{- fail "gatewayAPI.enabled requires gatewayAPI.parentRefs to be set" -}}
+{{- end -}}
+
+{{- $servicePort := .Values.service.externalPort -}}
+{{- $serviceName := (.Values.service.servicename | default (include "chartmuseum.fullname" .)) -}}
+
+{{- $apiVersion := .Values.gatewayAPI.apiVersion -}}
+{{- if not $apiVersion -}}
+{{- if $hasV1 -}}
+{{- $apiVersion = "gateway.networking.k8s.io/v1" -}}
+{{- else if $hasV1beta1 -}}
+{{- $apiVersion = "gateway.networking.k8s.io/v1beta1" -}}
+{{- else -}}
+{{- $apiVersion = "gateway.networking.k8s.io/v1" -}}
+{{- end -}}
+{{- end -}}
+
+{{- $rawPath := default (default "/" .Values.env.open.CONTEXT_PATH) .Values.gatewayAPI.pathPrefix -}}
+{{- $pathPrefix := $rawPath -}}
+{{- if not $pathPrefix -}}
+{{- $pathPrefix = "/" -}}
+{{- end -}}
+{{- if not (hasPrefix "/" $pathPrefix) -}}
+{{- $pathPrefix = printf "/%s" $pathPrefix -}}
+{{- end -}}
+
+---
+apiVersion: {{ $apiVersion }}
+kind: HTTPRoute
+metadata:
+  name: {{ include "chartmuseum.fullname" . }}
+  {{- with .Values.gatewayAPI.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  labels:
+    {{- include "chartmuseum.labels" . | nindent 4 }}
+    {{- with .Values.gatewayAPI.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  parentRefs:
+    {{- toYaml .Values.gatewayAPI.parentRefs | nindent 4 }}
+  {{- with .Values.gatewayAPI.hostnames }}
+  hostnames:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+  {{- if .Values.gatewayAPI.rules }}
+    {{- toYaml .Values.gatewayAPI.rules | nindent 4 }}
+  {{- else }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ $pathPrefix | quote }}
+      backendRefs:
+        - name: {{ $serviceName }}
+          port: {{ $servicePort }}
+  {{- end }}
+{{- end -}}

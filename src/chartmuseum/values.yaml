@@ -333,6 +333,35 @@ ingress:
   # See https://kubernetes.io/blog/2020/04/02/improvements-to-the-ingress-api-in-kubernetes-1.18/#specifying-the-class-of-an-ingress
   ingressClassName:
 
+## Gateway API (HTTPRoute)
+## Requires Gateway API CRDs installed on the cluster.
+## ref: https://gateway-api.sigs.k8s.io/
+gatewayAPI:
+  enabled: false
+  ## Optional override, e.g. "gateway.networking.k8s.io/v1" or "gateway.networking.k8s.io/v1beta1".
+  ## If empty, the chart will prefer v1 when available.
+  apiVersion: ""
+  labels: {}
+  annotations: {}
+
+  ## Required when enabled. Example:
+  ## parentRefs:
+  ##   - name: my-gateway
+  ##     namespace: gateway-system
+  parentRefs: []
+
+  ## Optional hostnames. Example:
+  ## hostnames:
+  ##   - chartmuseum.example.com
+  hostnames: []
+
+  ## Optional path prefix match. Defaults to env.open.CONTEXT_PATH or "/".
+  pathPrefix: ""
+
+  ## Optional full rules override. If set, the chart will render this verbatim.
+  ## If empty, the chart renders a default PathPrefix rule to the chart Service.
+  rules: []
+
 # Adding secrets to tiller is not a great option, so If you want to use an existing
 # secret that contains the json file, you can use the following entries
 gcp:
